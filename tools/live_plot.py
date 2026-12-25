@@ -117,7 +117,10 @@ class ReplayReader(Reader):
         start = first = None
         with self.path.open(encoding="ascii", errors="replace") as f:
             for line in f:
-                line = ",".join(line.strip().split(",")[:len(COLUMNS)])  # drop host_time
+                fields = line.strip().split(",")
+                # Drop host_time. Recordings from before the gain columns get zeros there.
+                gains = fields[26:28] if len(fields) >= len(COLUMNS) else ["0", "0"]
+                line = ",".join(fields[:26] + gains)
                 if not is_valid(line):
                     continue
                 stamp = float(line.split(",")[23])

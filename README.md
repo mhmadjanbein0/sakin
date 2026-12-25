@@ -130,6 +130,18 @@ t = np.array([float(r["host_time"]) for r in rows])
 - Recordings made before HT-LTF was added hold the LLTF: their `len` is 256 but they have 128 values.
   `read_amplitude` in `tools/csi.py` handles both kinds. Do not mix them when training a model.
 - `real_timestamp` is seconds since the board booted. `host_time` is the PC clock.
+- `agc_gain` (about 1 dB per step) and `fft_gain` (about 0.25 dB per step) are the receiver gain. The
+  board raises them for weak signals, so the amplitude alone does not show how strong the signal is.
+  This does, in dB that can be compared between recordings:
+
+  ```python
+  gain = np.array([int(r["agc_gain"]) + int(r["fft_gain"]) / 4 for r in rows])
+  level = 10 * np.log10((amplitude ** 2).mean(axis=1)) - gain
+  ```
+
+- Recordings without these two columns were also scaled automatically: the board doubled the values
+  of some packets, so the level jumps by 6 dB. Still / Moving is not affected, because it divides
+  each packet by its own mean.
 
 ## If something is wrong
 

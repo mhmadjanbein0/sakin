@@ -3,7 +3,8 @@
     python tools/log_csi.py                      # find the board, stop with Ctrl+C
     python tools/log_csi.py --port COM5 --seconds 60 --out walking.csv
 
-Columns match ESP32-CSI-Tool, plus a last one, host_time (PC clock, Unix seconds).
+Columns match ESP32-CSI-Tool, plus three at the end: agc_gain and fft_gain (receiver gain) and
+host_time (PC clock, Unix seconds).
 """
 
 import argparse
@@ -18,7 +19,7 @@ from serial.tools import list_ports
 COLUMNS = (
     "type,role,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,"
     "fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,"
-    "rx_state,real_time_set,real_timestamp,len,CSI_DATA"
+    "rx_state,real_time_set,real_timestamp,len,CSI_DATA,agc_gain,fft_gain"
 ).split(",")
 
 # Espressif native USB, Silicon Labs CP210x, WCH CH34x, FTDI
@@ -40,13 +41,13 @@ def is_valid(line):
     fields = line.split(",")
     if len(fields) != len(COLUMNS) or fields[0] != "CSI_DATA":
         return False
-    data = fields[-1]
+    data = fields[25]
     if not (data.startswith("[") and data.endswith("]")):
         return False
     try:
         values = [int(v) for v in data[1:-1].split()]
         reported = int(fields[24])
-        int(fields[3])
+        int(fields[3]), int(fields[26]), int(fields[27])
     except ValueError:
         return False
     # The board prints at most `reported` bytes, always a multiple of the 128-byte LTF block

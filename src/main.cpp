@@ -29,13 +29,15 @@ struct CsiRecord {
     uint8_t mac[6];
     uint16_t len;     // bytes reported by the driver
     uint16_t copied;  // bytes kept in buf
+    uint8_t agcGain;  // receiver gain, about 1 dB per step
+    int8_t fftGain;   // digital gain, about 0.25 dB per step
     int8_t buf[CSI_MAX_BYTES];
 };
 
 static const char *CSV_HEADER =
     "type,role,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,"
     "fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,"
-    "rx_state,real_time_set,real_timestamp,len,CSI_DATA";
+    "rx_state,real_time_set,real_timestamp,len,CSI_DATA,agc_gain,fft_gain";
 
 static const uint32_t STATUS_PERIOD_MS = 5000;
 static const uint32_t RECONNECT_PERIOD_MS = 15000;
@@ -49,6 +51,12 @@ static volatile uint32_t seenCount = 0;     // every CSI callback
 static volatile uint32_t matchedCount = 0;  // from the router, addressed to us
 static volatile uint32_t noHtCount = 0;     // router packets without the HT-LTF we want
 static volatile uint32_t droppedCount = 0;  // lost because serial could not keep up
+
+// The gain fields are marked "reserved" in the ESP32-S3 header. Espressif's esp-csi examples read
+// them from these bytes; the assert stops the build if a new version changes the structure's size.
+static_assert(sizeof(wifi_pkt_rx_ctrl_t) == 48, "wifi_pkt_rx_ctrl_t changed: check the gain bytes");
+static const size_t FFT_GAIN_BYTE = 22;
+static const size_t AGC_GAIN_BYTE = 23;
 
 // Runs in the Wi-Fi task, so it only filters and copies. Printing is done in loop().
 static void onCsi(void *, wifi_csi_info_t *info) {
@@ -69,6 +77,9 @@ static void onCsi(void *, wifi_csi_info_t *info) {
     rec.rx = info->rx_ctrl;
     rec.time_us = esp_timer_get_time();
     memcpy(rec.mac, info->mac, 6);
+    const uint8_t *raw = reinterpret_cast<const uint8_t *>(&info->rx_ctrl);
+    rec.agcGain = raw[AGC_GAIN_BYTE];
+    rec.fftGain = static_cast<int8_t>(raw[FFT_GAIN_BYTE]);
     rec.len = info->len;
     rec.copied = min<uint16_t>(info->len, CSI_MAX_BYTES);
     memcpy(rec.buf, info->buf, rec.copied);
@@ -95,7 +106,8 @@ static void printRecord(const CsiRecord &r) {
     for (int i = 0; i < r.copied; i++) {
         n += snprintf(line + n, sizeof(line) - n, "%d ", (int)r.buf[i]);
     }
-    n += snprintf(line + n, sizeof(line) - n, "]\n");
+    n += snprintf(line + n, sizeof(line) - n, "],%u,%d\n", (unsigned)r.agcGain,
+                  (int)r.fftGain);
     Serial.write(reinterpret_cast<const uint8_t *>(line), n);
 }
 
@@ -132,7 +144,10 @@ static void enableCsi() {
     cfg.stbc_htltf2_en = false;
     cfg.ltf_merge_en = false;       // keep the HT-LTF as measured, not averaged with the LLTF
     cfg.channel_filter_en = false;  // keep neighbouring subcarriers independent
-    cfg.manu_scale = false;
+    // Automatic scaling doubles some packets and not others, which hides the real signal level.
+    // On the 2026-12-25 test a fixed shift of 2 stopped that and kept values under a third of 127.
+    cfg.manu_scale = true;
+    cfg.shift = 2;
     check("esp_wifi_set_csi_config", esp_wifi_set_csi_config(&cfg));
     check("esp_wifi_set_csi_rx_cb", esp_wifi_set_csi_rx_cb(onCsi, nullptr));
     check("esp_wifi_set_csi", esp_wifi_set_csi(true));
