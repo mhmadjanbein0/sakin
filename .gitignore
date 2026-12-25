@@ -1,0 +1,5 @@
+.pio/
+data/
+__pycache__/
+# Holds your Wi-Fi password
+include/config.h

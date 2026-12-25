@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 18 840 840" role="img" aria-label="Sakin">
+  <title>Sakin</title>
+  <rect x="92" y="18" width="840" height="840" rx="180" fill="#0C4A66"/>
+  <g transform="translate(0 65)">
+    <path d="M201.2 453.4C210.4 390.8 227.1 325.1 253.2 325.1C279.7 325.1 293 391.9 303.4 448.1C314.5 507.5 326.9 580.4 355 580.4C391.7 580.4 405.9 433.2 420.8 354.6C435.4 277.3 460.2 162.4 512 162.4C563.8 162.4 588.6 277.3 603.2 354.6C618.1 433.2 632.3 580.4 669 580.4C697.1 580.4 709.5 507.5 720.6 448.1C731 391.9 744.3 325.1 770.8 325.1C796.9 325.1 813.6 390.8 822.8 453.4" fill="none" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="512" cy="438" r="54" fill="#FFFFFF"/>
+  </g>
+</svg>
