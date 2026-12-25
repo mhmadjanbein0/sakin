@@ -22,8 +22,7 @@ The first time, make your own settings file:
 Copy-Item include/config.example.h include/config.h
 ```
 
-Then edit `WIFI_SSID` and `WIFI_PASSWORD` in `include/config.h`. Git ignores that file, so your
-password stays on your computer.
+Then edit `WIFI_SSID` and `WIFI_PASSWORD` in `include/config.h`.
 
 The network must be 2.4 GHz with a normal password (WPA2/WPA3 Personal). University-style
 logins with a username (WPA2-Enterprise) or a web page are not supported.
