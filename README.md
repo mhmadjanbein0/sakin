@@ -57,9 +57,20 @@ Without `--seconds` it runs until Ctrl+C. Files go to `data/`. Close any other s
 python tools/live_plot.py
 ```
 
-The top chart is the amplitude of each subcarrier now, against its 10-second average. The bottom
+The top chart is the amplitude of each subcarrier now, against its 10-second average. The middle
 chart is the last 20 seconds, one row per subcarrier, brighter for stronger. Movement near the
 phone or board should show up as the blue line leaving the average and as streaks in the history.
+
+The bottom chart is the **movement speed**. It counts how many times per second the signal goes up and
+down: slow movement lights up the bottom rows, fast movement reaches higher, and a quiet room stays
+dark.
+
+- One change per second is about 6 cm/s of movement straight towards or away from the phone and board.
+  Movement in other directions shows as slower than it is, so read it as a comparison, not a speedometer.
+- Changes slower than one per second, such as breathing, are not shown.
+- It is half a second behind, and needs at least 80 packets per second.
+
+Above the charts is the Still / Moving label:
 
 - **Calibrating** comes first: keep still for 10 seconds while it measures the quiet score of this
   room. If it sees movement it waits until 10 seconds were quiet.
