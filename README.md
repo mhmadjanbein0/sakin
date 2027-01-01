@@ -23,7 +23,7 @@ readable project for learning how Wi-Fi sensing works.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     R[Wi-Fi router] -- "ping replies,<br>100 per second" --> B["ESP32-S3<br>measures each reply"]
     B -- "USB" --> P["Python on your PC<br>scores the change"]
     P --> S["Still or Moving"]
