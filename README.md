@@ -117,3 +117,7 @@ Sakin detects **movement**, and that is all it claims:
 
 The CSV columns follow [ESP32-CSI-Tool](https://github.com/StevenMHernandez/ESP32-CSI-Tool) by
 Steven M. Hernandez (MIT License).
+
+## License
+
+[MIT](LICENSE). You can use and change Sakin freely, as long as you keep the copyright notice.
